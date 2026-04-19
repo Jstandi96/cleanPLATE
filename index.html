@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>cleanPLATE — Oregon Restaurant Inspections</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --brand: #1D9E75;
+  --brand-dark: #0F6E56;
+  --brand-light: #E1F5EE;
+  --brand-mid: #9FE1CB;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  background: #f4f6f4;
+  color: #1a1a1a;
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── HEADER ── */
+.header {
+  background: #fff;
+  border-bottom: 1px solid #e6ece6;
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  cursor: pointer;
+}
+.logo-word {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: #1a1a1a;
+  letter-spacing: -0.5px;
+}
+.logo-word span { color: var(--brand); }
+.logo-state {
+  font-size: 11px;
+  color: #888;
+  margin-left: 8px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.header-right { display: flex; align-items: center; gap: 10px; }
+.btn {
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  border: none;
+  transition: background 0.15s, opacity 0.15s;
+}
+.btn-ghost { background: transparent; border: 1px solid #d0d8d0; color: #444; }
+.btn-ghost:hover { background: #f0f4f0; }
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-dark); }
+.btn-pro { background: #1a1a1a; color: #fff; }
+.btn-pro:hover { background: #333; }
+
+/* ── LAYOUT ── */
+.app-layout {
+  display: flex;
+  height: calc(100vh - 56px);
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 320px;
+  min-width: 320px;
+  background: #fff;
+  border-right: 1px solid #e6ece6;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-top {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid #e6ece6;
+}
+.search-wrap { position: relative; margin-bottom: 10px; }
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #aaa;
+  font-size: 14px;
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  padding: 8px 10px 8px 32px;
+  border: 1px solid #d8e0d8;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  background: #f8faf8;
+  outline: none;
+  color: #1a1a1a;
+  transition: border-color 0.15s;
+}
+.search-input:focus { border-color: var(--brand); background: #fff; }
+
+.filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid #d8e0d8;
+  background: transparent;
+  color: #555;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  white-space: nowrap;
+  transition: all 0.12s;
+}
+.pill:hover { border-color: var(--brand); color: var(--brand); }
+.pill.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+.sidebar-results-header {
+  padding: 8px 16px;
+  font-size: 11px;
+  color: #888;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #e6ece6;
+  font-weight: 500;
+}
+
+.restaurant-list { flex: 1; overflow-y: auto; }
+.r-card {
+  padding: 13px 16px;
+  border-bottom: 1px solid #f0f4f0;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.r-card:hover { background: #f8faf8; }
+.r-card.selected { background: var(--brand-light); border-left: 3px solid var(--brand); }
+.r-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 3px; }
+.r-name { font-size: 14px; font-weight: 500; color: #1a1a1a; flex: 1; }
+.tier-pill {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.r-meta { font-size: 12px; color: #777; margin-bottom: 7px; }
+.r-bar-row { display: flex; align-items: center; gap: 8px; }
+.r-bar-bg { flex: 1; height: 3px; background: #e8ede8; border-radius: 99px; overflow: hidden; }
+.r-bar-fill { height: 100%; border-radius: 99px; }
+.r-score-num { font-size: 12px; font-weight: 500; min-width: 32px; text-align: right; }
+
+/* ── MAP AREA ── */
+.map-area {
+  flex: 1;
+  background: #dde8dd;
+  position: relative;
+  overflow: hidden;
+}
+.map-svg { width: 100%; height: 100%; }
+.map-legend {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  background: #fff;
+  border: 1px solid #d8e0d8;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+.legend-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+.legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 12px; color: #444; }
+.legend-row:last-child { margin-bottom: 0; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+.map-data-note {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(255,255,255,0.92);
+  border: 1px solid #d8e0d8;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #666;
+  max-width: 220px;
+}
+
+/* ── DETAIL PANEL ── */
+.detail-panel {
+  width: 380px;
+  min-width: 380px;
+  background: #fff;
+  border-left: 1px solid #e6ece6;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.detail-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 32px;
+  color: #999;
+}
+.detail-empty-glyph {
+  font-family: var(--font-display);
+  font-size: 48px;
+  color: #d0d8d0;
+  margin-bottom: 12px;
+}
+.detail-empty-title { font-size: 15px; font-weight: 500; color: #888; margin-bottom: 6px; }
+.detail-empty-sub { font-size: 13px; line-height: 1.6; }
+
+.detail-scroll { flex: 1; overflow-y: auto; display: none; flex-direction: column; }
+.detail-scroll.open { display: flex; }
+
+.detail-hero { padding: 20px 22px 16px; border-bottom: 1px solid #e6ece6; }
+.detail-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  color: #1a1a1a;
+  margin-bottom: 2px;
+  line-height: 1.2;
+}
+.detail-sub { font-size: 13px; color: #777; margin-bottom: 12px; }
+
+.score-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  background: #f8faf8;
+  border-radius: var(--radius);
+  padding: 14px;
+  border: 1px solid #e8ede8;
+}
+.score-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.score-ring-num {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 400;
+}
+.score-ring-pct { font-size: 11px; margin-top: 1px; }
+.score-meta { flex: 1; }
+.score-tier-name { font-size: 16px; font-weight: 500; margin-bottom: 3px; }
+.score-tier-desc { font-size: 12px; color: #666; line-height: 1.5; }
+
+.score-bar-outer { height: 6px; background: #e8ede8; border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+.score-bar-inner { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+
+.detail-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.info-cell {
+  background: #f8faf8;
+  border-radius: 8px;
+  padding: 9px 12px;
+  border: 1px solid #e8ede8;
+}
+.info-label { font-size: 11px; color: #999; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+.info-val { font-size: 13px; font-weight: 500; color: #1a1a1a; }
+
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  background: #E6F1FB;
+  color: #185FA5;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-weight: 500;
+  margin-top: 8px;
+}
+
+/* ── DETAIL SECTIONS ── */
+.detail-section { padding: 16px 22px; border-bottom: 1px solid #f0f4f0; }
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #999;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+
+.insight-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  margin: 3px 4px 3px 0;
+  font-weight: 500;
+}
+
+.inspection-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid #f0f4f0;
+}
+.inspection-row:last-child { border-bottom: none; }
+.insp-date { font-size: 12px; color: #777; min-width: 88px; }
+.insp-type { font-size: 11px; color: #aaa; min-width: 70px; }
+.insp-score { font-size: 14px; font-weight: 500; flex: 1; }
+.insp-result-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-weight: 500;
+}
+
+.violation-card {
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f4f0;
+}
+.violation-card:last-child { border-bottom: none; }
+.v-sev {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  display: inline-block;
+  font-weight: 600;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.v-code { font-size: 11px; color: #aaa; margin-bottom: 3px; }
+.v-desc { font-size: 13px; color: #333; line-height: 1.5; }
+.v-corrected {
+  font-size: 11px;
+  color: #3B6D11;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gated-block {
+  background: #f8faf8;
+  border: 1px dashed #ccd8cc;
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+}
+.gated-title { font-size: 14px; font-weight: 500; color: #444; margin-bottom: 4px; }
+.gated-sub { font-size: 12px; color: #888; margin-bottom: 12px; }
+
+/* ── PRO UPSELL ── */
+.pro-card {
+  margin: 16px 22px;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a3a2a 100%);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  color: #fff;
+}
+.pro-card-label { font-size: 10px; color: #9FE1CB; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
+.pro-card-title { font-family: var(--font-display); font-size: 18px; margin-bottom: 4px; }
+.pro-card-sub { font-size: 12px; color: #aaa; margin-bottom: 12px; line-height: 1.5; }
+.pro-features { list-style: none; margin-bottom: 14px; }
+.pro-features li { font-size: 12px; color: #ccc; padding: 2px 0; display: flex; align-items: center; gap: 6px; }
+.pro-check { color: #9FE1CB; font-size: 14px; }
+.pro-btn {
+  width: 100%;
+  background: var(--brand);
+  color: #fff;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: background 0.15s;
+}
+.pro-btn:hover { background: var(--brand-dark); }
+.pro-price { font-size: 11px; color: #777; text-align: center; margin-top: 8px; }
+
+/* ── ADMIN PANEL ── */
+.admin-panel {
+  display: none;
+  padding: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.admin-panel.open { display: block; }
+.admin-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+.admin-sub { color: #777; font-size: 14px; margin-bottom: 24px; }
+.metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+.metric-card {
+  background: #fff;
+  border: 1px solid #e6ece6;
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.metric-label { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.metric-value { font-family: var(--font-display); font-size: 28px; color: #1a1a1a; }
+.metric-sub { font-size: 12px; color: #888; margin-top: 4px; }
+
+.revenue-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid #e6ece6;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+.revenue-table th {
+  background: #f8faf8;
+  font-size: 12px;
+  font-weight: 500;
+  color: #777;
+  text-align: left;
+  padding: 11px 16px;
+  border-bottom: 1px solid #e6ece6;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.revenue-table td {
+  padding: 12px 16px;
+  font-size: 14px;
+  border-bottom: 1px solid #f0f4f0;
+  color: #333;
+}
+.revenue-table tr:last-child td { border-bottom: none; }
+
+.slider-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.slider-label { font-size: 13px; color: #555; min-width: 180px; }
+.slider-val { font-size: 13px; font-weight: 500; color: var(--brand); min-width: 80px; text-align: right; }
+
+/* ── HOURS TABLE ── */
+.hours-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
+.hour-row { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; }
+.hour-day { color: #777; }
+.hour-time { color: #333; font-weight: 500; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d0d8d0; border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo" onclick="showMain()">
+    <div class="logo-word">clean<span>PLATE</span></div>
+    <div class="logo-state">Oregon</div>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-ghost" onclick="showAdmin()">Admin &amp; Revenue</button>
+    <button class="btn btn-ghost" id="signInBtn" onclick="handleSignIn()">Sign in</button>
+    <button class="btn btn-pro" onclick="handleUpgrade()">Pro — $2.99/mo</button>
+  </div>
+</header>
+
+<!-- MAIN APP -->
+<div class="app-layout" id="mainApp">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="City, restaurant, or cuisine…" oninput="renderAll()">
+      </div>
+      <div class="filter-pills" id="filterPills">
+        <button class="pill active" data-tier="all" onclick="setFilter('all', this)">All</button>
+        <button class="pill" data-tier="pristine" onclick="setFilter('pristine', this)">Pristine</button>
+        <button class="pill" data-tier="clean" onclick="setFilter('clean', this)">Clean</button>
+        <button class="pill" data-tier="good" onclick="setFilter('good', this)">Good</button>
+        <button class="pill" data-tier="plain" onclick="setFilter('plain', this)">Plain</button>
+        <button class="pill" data-tier="risky" onclick="setFilter('risky', this)">Risky</button>
+        <button class="pill" data-tier="runaway" onclick="setFilter('runaway', this)">Runaway</button>
+      </div>
+    </div>
+    <div class="sidebar-results-header" id="resultsHeader">Loading…</div>
+    <div class="restaurant-list" id="restaurantList"></div>
+  </aside>
+
+  <!-- MAP -->
+  <div class="map-area">
+    <svg class="map-svg" id="mapSvg" viewBox="0 0 800 580" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" fill="#c4d4c4" opacity="0.6"/>
+        </pattern>
+      </defs>
+      <!-- Oregon state background -->
+      <rect width="800" height="580" fill="#dde8dd"/>
+      <rect width="800" height="580" fill="url(#dots)"/>
+      <!-- Simplified Oregon outline -->
+      <path d="M 90 70 L 710 70 L 710 110 L 745 145 L 745 390 L 675 410 L 645 472 L 572 492 L 488 510 L 370 510 L 194 492 L 115 452 L 78 392 L 60 288 L 78 192 Z"
+        fill="#cedad0" stroke="#9ab89a" stroke-width="1.5" fill-opacity="0.8"/>
+      <!-- Roads/rivers -->
+      <path d="M 195 90 L 195 492" stroke="#b4c8b4" stroke-width="1.5" stroke-dasharray="10,6" opacity="0.6"/>
+      <path d="M 78 280 L 745 310" stroke="#b4c8b4" stroke-width="1.5" stroke-dasharray="10,6" opacity="0.6"/>
+      <path d="M 195 280 L 490 360" stroke="#c4d0c4" stroke-width="1" stroke-dasharray="6,4" opacity="0.5"/>
+      <!-- City markers (background) -->
+      <text x="195" y="185" text-anchor="middle" fill="#8aaa8a" font-size="11" font-family="'DM Sans', sans-serif" font-weight="300">Portland</text>
+      <text x="318" y="272" text-anchor="middle" fill="#8aaa8a" font-size="11" font-family="'DM Sans', sans-serif" font-weight="300">Salem</text>
+      <text x="315" y="332" text-anchor="middle" fill="#8aaa8a" font-size="11" font-family="'DM Sans', sans-serif" font-weight="300">Eugene</text>
+      <text x="490" y="362" text-anchor="middle" fill="#8aaa8a" font-size="11" font-family="'DM Sans', sans-serif" font-weight="300">Bend</text>
+      <text x="155" y="402" text-anchor="middle" fill="#8aaa8a" font-size="11" font-family="'DM Sans', sans-serif" font-weight="300">Coos Bay</text>
+      <text x="490" y="452" text-anchor="middle" fill="#8aaa8a" font-size="11" font-family="'DM Sans', sans-serif" font-weight="300">Klamath Falls</text>
+      <text x="415" y="212" text-anchor="middle" fill="#8aaa8a" font-size="11" font-family="'DM Sans', sans-serif" font-weight="300">The Dalles</text>
+      <g id="mapPins"></g>
+    </svg>
+    <div class="map-legend">
+      <div class="legend-title">Tier</div>
+      <div class="legend-row"><div class="legend-dot" style="background:#1D9E75"></div>Pristine (96%+)</div>
+      <div class="legend-row"><div class="legend-dot" style="background:#639922"></div>Clean (81–95%)</div>
+      <div class="legend-row"><div class="legend-dot" style="background:#BA7517"></div>Good (71–80%)</div>
+      <div class="legend-row"><div class="legend-dot" style="background:#D85A30"></div>Plain (61–70%)</div>
+      <div class="legend-row"><div class="legend-dot" style="background:#E24B4A"></div>Risky (51–60%)</div>
+      <div class="legend-row"><div class="legend-dot" style="background:#A32D2D"></div>Runaway (≤50%)</div>
+    </div>
+    <div class="map-data-note">
+      Data from Oregon Health Authority &amp; county environmental health offices. Updated nightly.
+    </div>
+  </div>
+
+  <!-- DETAIL PANEL -->
+  <div class="detail-panel">
+    <div class="detail-empty" id="detailEmpty">
+      <div class="detail-empty-glyph">◎</div>
+      <div class="detail-empty-title">Select a restaurant</div>
+      <div class="detail-empty-sub">Click a pin on the map or a listing on the left to see full inspection details and cleanPLATE score.</div>
+    </div>
+    <div class="detail-scroll" id="detailContent"></div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-title">Revenue Dashboard</div>
+  <div class="admin-sub">Adjust assumptions below to project cleanPLATE monthly revenue.</div>
+
+  <div style="background:#fff; border:1px solid #e6ece6; border-radius: var(--radius); padding:20px; margin-bottom:20px; box-shadow:var(--shadow)">
+    <div class="section-label" style="margin-bottom:16px">Adjust projections</div>
+
+    <div class="slider-row">
+      <div class="slider-label">Total registered users</div>
+      <input type="range" min="500" max="100000" step="500" value="5000" id="sliderUsers" style="flex:1" oninput="updateRevenue()">
+      <div class="slider-val" id="valUsers">5,000</div>
+    </div>
+    <div class="slider-row">
+      <div class="slider-label">Pro conversion rate</div>
+      <input type="range" min="1" max="15" step="0.5" value="4" id="sliderConversion" style="flex:1" oninput="updateRevenue()">
+      <div class="slider-val" id="valConversion">4.0%</div>
+    </div>
+    <div class="slider-row">
+      <div class="slider-label">Verified Partner restaurants</div>
+      <input type="range" min="0" max="300" step="5" value="25" id="sliderPartners" style="flex:1" oninput="updateRevenue()">
+      <div class="slider-val" id="valPartners">25</div>
+    </div>
+    <div class="slider-row">
+      <div class="slider-label">Monthly ad impressions</div>
+      <input type="range" min="10000" max="2000000" step="10000" value="200000" id="sliderImpressions" style="flex:1" oninput="updateRevenue()">
+      <div class="slider-val" id="valImpressions">200K</div>
+    </div>
+    <div class="slider-row">
+      <div class="slider-label">Avg CPM</div>
+      <input type="range" min="1" max="15" step="0.5" value="5" id="sliderCPM" style="flex:1" oninput="updateRevenue()">
+      <div class="slider-val" id="valCPM">$5.00</div>
+    </div>
+  </div>
+
+  <div class="metrics-grid" id="revenueMetrics"></div>
+
+  <table class="revenue-table" id="revenueTable">
+    <thead>
+      <tr>
+        <th>Revenue Stream</th>
+        <th>Driver</th>
+        <th>Monthly</th>
+        <th>Annual</th>
+      </tr>
+    </thead>
+    <tbody id="revenueRows"></tbody>
+  </table>
+
+  <div style="background:#fff; border:1px solid #e6ece6; border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); margin-bottom:24px">
+    <div class="section-label" style="margin-bottom:12px">Scoring engine — current database</div>
+    <div id="scoreReport"></div>
+  </div>
+
+  <button class="btn btn-ghost" onclick="showMain()">← Back to map</button>
+</div>
+
+<!-- SCRIPTS -->
+<script src="data/restaurants.js"></script>
+<script src="js/scoring.js"></script>
+<script src="js/monetization.js"></script>
+<script>
+
+// ── MAP PIN POSITIONS (pixel coords in the 800×580 SVG) ──────────────────
+
+const PIN_POSITIONS = {
+  "OR-PDX-001": { x: 188, y: 198 },
+  "OR-PDX-002": { x: 205, y: 215 },
+  "OR-PDX-003": { x: 200, y: 207 },
+  "OR-SAL-001": { x: 318, y: 275 },
+  "OR-EUG-001": { x: 315, y: 335 },
+  "OR-BND-001": { x: 488, y: 360 },
+  "OR-COO-001": { x: 152, y: 408 },
+  "OR-KLM-001": { x: 490, y: 448 },
+  "OR-DAL-001": { x: 415, y: 206 }
+};
+
+// ── STATE ────────────────────────────────────────────────────────────────
+
+let scoredList = [];
+let activeFilter = "all";
+let selectedId = null;
+
+// ── INIT ─────────────────────────────────────────────────────────────────
+
+function init() {
+  scoredList = ScoringEngine.scoreAll(OREGON_DB);
+  renderAll();
+  updateRevenue();
+}
+
+// ── FILTER / SEARCH ──────────────────────────────────────────────────────
+
+function setFilter(tier, el) {
+  activeFilter = tier;
+  document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+  el.classList.add("active");
+  renderAll();
+}
+
+function getVisible() {
+  const q = document.getElementById("searchInput").value;
+  let list = ScoringEngine.search(scoredList, q);
+  list = ScoringEngine.filterByTier(list, activeFilter);
+  return list;
+}
+
+// ── RENDER LIST ──────────────────────────────────────────────────────────
+
+function renderAll() {
+  const visible = getVisible();
+  document.getElementById("resultsHeader").textContent =
+    `${visible.length} restaurant${visible.length !== 1 ? "s" : ""}`;
+
+  const listEl = document.getElementById("restaurantList");
+  listEl.innerHTML = visible.map(({ restaurant: r, result }) => {
+    const t = result.tier;
+    const isSelected = r.id === selectedId;
+    return `
+      <div class="r-card${isSelected ? " selected" : ""}" onclick="selectRestaurant('${r.id}')">
+        <div class="r-card-top">
+          <div class="r-name">${r.name}</div>
+          <div class="tier-pill" style="background:${t.bg};color:${t.textColor}">${t.icon} ${t.label}</div>
+        </div>
+        <div class="r-meta">${r.cuisine} · ${r.city}</div>
+        <div class="r-bar-row">
+          <div class="r-bar-bg">
+            <div class="r-bar-fill" style="width:${result.compositeScore}%;background:${t.color}"></div>
+          </div>
+          <div class="r-score-num" style="color:${t.color}">${result.compositeScore}%</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  renderPins(visible);
+}
+
+// ── RENDER MAP PINS ──────────────────────────────────────────────────────
+
+function renderPins(visible) {
+  const visibleIds = new Set(visible.map(x => x.restaurant.id));
+  const pins = document.getElementById("mapPins");
+  pins.innerHTML = scoredList.map(({ restaurant: r, result }) => {
+    const pos = PIN_POSITIONS[r.id];
+    if (!pos) return "";
+    const t = result.tier;
+    const opacity = visibleIds.has(r.id) ? 1 : 0.2;
+    const isSelected = r.id === selectedId;
+    const radius = isSelected ? 13 : 10;
+    return `
+      <g class="map-pin" onclick="selectRestaurant('${r.id}')" style="cursor:pointer;opacity:${opacity};transition:opacity 0.2s">
+        <circle cx="${pos.x}" cy="${pos.y}" r="${radius + 5}" fill="${t.color}" opacity="0.15"/>
+        <circle cx="${pos.x}" cy="${pos.y}" r="${radius}" fill="${t.color}" stroke="#fff" stroke-width="2"/>
+        <text x="${pos.x}" y="${pos.y + 4}" text-anchor="middle" fill="#fff"
+          font-size="9" font-weight="500" font-family="'DM Sans', sans-serif"
+          pointer-events="none">${result.compositeScore}</text>
+      </g>
+    `;
+  }).join("");
+}
+
+// ── SELECT RESTAURANT ────────────────────────────────────────────────────
+
+function selectRestaurant(id) {
+  selectedId = id;
+  renderAll();
+
+  const item = scoredList.find(x => x.restaurant.id === id);
+  if (!item) return;
+  const { restaurant: r, result } = item;
+  const t = result.tier;
+  const canSeeHistory = MonetizationEngine.canAccess("viewFullInspectionHistory");
+  const canSeeViolations = MonetizationEngine.canAccess("viewViolationDetail");
+
+  document.getElementById("detailEmpty").style.display = "none";
+  const dc = document.getElementById("detailContent");
+  dc.classList.add("open");
+
+  // Hours HTML
+  const daysOrder = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const hoursHtml = daysOrder.map(d => `
+    <div class="hour-row">
+      <span class="hour-day">${d}</span>
+      <span class="hour-time">${r.hours[d] || "—"}</span>
+    </div>
+  `).join("");
+
+  // Inspections (most recent 3 free, full history for Pro)
+  const inspections = [...r.inspections].sort((a,b) => new Date(b.date)-new Date(a.date));
+  const visibleInspections = canSeeHistory ? inspections : inspections.slice(0,1);
+  const resultColors = {
+    pass: { bg:"#EAF3DE", color:"#3B6D11" },
+    conditional: { bg:"#FAEEDA", color:"#854F0B" },
+    fail: { bg:"#FCEBEB", color:"#A32D2D" }
+  };
+  const inspectionsHtml = visibleInspections.map(insp => {
+    const rc = resultColors[insp.result] ?? resultColors.pass;
+    return `
+      <div class="inspection-row">
+        <div class="insp-date">${formatDate(insp.date)}</div>
+        <div class="insp-type" style="text-transform:capitalize">${insp.type}</div>
+        <div class="insp-score" style="color:${t.color}">${insp.rawScore}%</div>
+        <div class="insp-result-badge" style="background:${rc.bg};color:${rc.color}">
+          ${insp.result.charAt(0).toUpperCase() + insp.result.slice(1)}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  // Violations for most recent inspection
+  const latestInsp = inspections[0];
+  const sevStyles = {
+    critical: { bg:"#FCEBEB", color:"#A32D2D" },
+    major:    { bg:"#FAEEDA", color:"#854F0B" },
+    minor:    { bg:"#f0f4f0", color:"#444" }
+  };
+  const violationsHtml = canSeeViolations
+    ? (latestInsp.violations.length === 0
+        ? `<p style="font-size:13px;color:#888;padding:6px 0">No violations recorded in most recent inspection.</p>`
+        : latestInsp.violations.map(v => {
+            const s = sevStyles[v.severity] ?? sevStyles.minor;
+            return `
+              <div class="violation-card">
+                <span class="v-sev" style="background:${s.bg};color:${s.color}">${v.severity}</span>
+                <div class="v-code">${v.code}</div>
+                <div class="v-desc">${v.description}</div>
+                ${v.corrected ? `<div class="v-corrected">✓ Corrected on-site</div>` : ""}
+              </div>
+            `;
+          }).join("")
+      )
+    : `<div class="gated-block">
+        <div class="gated-title">Violation detail is a Pro feature</div>
+        <div class="gated-sub">See exactly what inspectors found, severity levels, and whether issues were corrected.</div>
+        <button class="btn btn-primary" style="font-size:12px" onclick="handleUpgrade()">Unlock with Pro</button>
+      </div>`;
+
+  // Insights
+  const { insights } = result;
+  const insightTags = [];
+  if (insights.improving) insightTags.push({ text:"Trending up", bg:"#EAF3DE", color:"#3B6D11" });
+  if (insights.declining) insightTags.push({ text:"Trending down", bg:"#FAEEDA", color:"#854F0B" });
+  if (insights.hasRecentCritical) insightTags.push({ text:"Critical violation recent", bg:"#FCEBEB", color:"#A32D2D" });
+  if (insights.repeatViolationsFound) insightTags.push({ text:"Repeat violations", bg:"#FAECE7", color:"#993C1D" });
+  if (result.daysSinceLastInspection > 365) insightTags.push({ text:"Overdue for inspection", bg:"#f0f4f0", color:"#666" });
+
+  const insightsHtml = insightTags.length
+    ? insightTags.map(i => `<span class="insight-tag" style="background:${i.bg};color:${i.color}">${i.text}</span>`).join("")
+    : `<span style="font-size:13px;color:#888">No notable flags.</span>`;
+
+  // Ad
+  const adHtml = MonetizationEngine.renderAd("detail-panel-bottom", r.city);
+
+  dc.innerHTML = `
+    <div class="detail-hero">
+      <div class="detail-name">${r.name}</div>
+      <div class="detail-sub">${r.cuisine} · ${r.city}, Oregon · ${r.county} County</div>
+      ${r.verified ? `<div class="verified-badge">✓ Verified Partner</div>` : ""}
+
+      <div class="score-block">
+        <div class="score-ring" style="background:${t.bg}">
+          <div class="score-ring-num" style="color:${t.textColor}">${result.compositeScore}</div>
+          <div class="score-ring-pct" style="color:${t.color}">%</div>
+        </div>
+        <div class="score-meta">
+          <div class="score-tier-name" style="color:${t.textColor}">${t.icon} ${t.label}</div>
+          <div class="score-tier-desc">${t.description}</div>
+        </div>
+      </div>
+      <div class="score-bar-outer">
+        <div class="score-bar-inner" style="width:${result.compositeScore}%;background:${t.color}"></div>
+      </div>
+
+      <div class="detail-info-grid">
+        <div class="info-cell">
+          <div class="info-label">Phone</div>
+          <div class="info-val">${r.phone}</div>
+        </div>
+        <div class="info-cell">
+          <div class="info-label">Last inspected</div>
+          <div class="info-val">${formatDate(result.lastInspectionDate)}</div>
+        </div>
+        <div class="info-cell">
+          <div class="info-label">Address</div>
+          <div class="info-val" style="font-size:12px">${r.address}, ${r.city} ${r.zip}</div>
+        </div>
+        <div class="info-cell">
+          <div class="info-label">Inspections on file</div>
+          <div class="info-val">${result.inspectionCount}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="section-label">Hours</div>
+      <div class="hours-grid">${hoursHtml}</div>
+    </div>
+
+    <div class="detail-section">
+      <div class="section-label">Score insights</div>
+      ${insightsHtml}
+    </div>
+
+    <div class="detail-section">
+      <div class="section-label">Inspection history</div>
+      ${inspectionsHtml}
+      ${!canSeeHistory && inspections.length > 1 ? `
+        <div class="gated-block" style="margin-top:10px">
+          <div class="gated-title">${inspections.length - 1} older inspection${inspections.length > 2 ? "s" : ""} hidden</div>
+          <div class="gated-sub">Pro subscribers see complete inspection history for every Oregon restaurant.</div>
+          <button class="btn btn-primary" style="font-size:12px" onclick="handleUpgrade()">Unlock with Pro</button>
+        </div>
+      ` : ""}
+    </div>
+
+    <div class="detail-section">
+      <div class="section-label">Violations — most recent inspection</div>
+      ${violationsHtml}
+    </div>
+
+    ${adHtml ? `<div style="padding:0 22px">${adHtml}</div>` : ""}
+
+    <div class="pro-card">
+      <div class="pro-card-label">cleanPLATE Pro</div>
+      <div class="pro-card-title">Know before you go.</div>
+      <div class="pro-card-sub">Full inspection history, violation detail, trend graphs, and score drop alerts for every Oregon restaurant.</div>
+      <ul class="pro-features">
+        <li><span class="pro-check">✓</span> Full inspection history</li>
+        <li><span class="pro-check">✓</span> Violation detail & severity</li>
+        <li><span class="pro-check">✓</span> Score trend graphs</li>
+        <li><span class="pro-check">✓</span> Email alerts on score drops</li>
+        <li><span class="pro-check">✓</span> No ads</li>
+      </ul>
+      <button class="pro-btn" onclick="handleUpgrade()">Get Pro for $2.99/mo</button>
+      <div class="pro-price">Cancel anytime · No commitment</div>
+    </div>
+  `;
+}
+
+// ── ADMIN / REVENUE ──────────────────────────────────────────────────────
+
+function updateRevenue() {
+  const users = parseInt(document.getElementById("sliderUsers").value);
+  const convRate = parseFloat(document.getElementById("sliderConversion").value) / 100;
+  const partners = parseInt(document.getElementById("sliderPartners").value);
+  const impressions = parseInt(document.getElementById("sliderImpressions").value);
+  const cpm = parseFloat(document.getElementById("sliderCPM").value);
+
+  document.getElementById("valUsers").textContent = users.toLocaleString();
+  document.getElementById("valConversion").textContent = (convRate * 100).toFixed(1) + "%";
+  document.getElementById("valPartners").textContent = partners;
+  document.getElementById("valImpressions").textContent = impressions >= 1000000
+    ? (impressions/1000000).toFixed(1) + "M"
+    : Math.round(impressions/1000) + "K";
+  document.getElementById("valCPM").textContent = "$" + cpm.toFixed(2);
+
+  const rev = MonetizationEngine.projectRevenue({
+    totalUsers: users,
+    proConversionRate: convRate,
+    verifiedPartners: partners,
+    monthlyAdImpressions: impressions,
+    avgCPM: cpm
+  });
+
+  document.getElementById("revenueMetrics").innerHTML = `
+    <div class="metric-card">
+      <div class="metric-label">Monthly revenue</div>
+      <div class="metric-value">$${rev.totalMonthlyRevenue.toLocaleString()}</div>
+      <div class="metric-sub">Across all 3 streams</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Annual run rate</div>
+      <div class="metric-value">$${rev.annualizedRevenue.toLocaleString()}</div>
+      <div class="metric-sub">Projected ARR</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Pro subscribers</div>
+      <div class="metric-value">${rev.proSubscriptions.users.toLocaleString()}</div>
+      <div class="metric-sub">At ${(convRate*100).toFixed(1)}% conversion</div>
+    </div>
+  `;
+
+  document.getElementById("revenueRows").innerHTML = `
+    <tr>
+      <td><strong>Consumer Pro</strong></td>
+      <td>${rev.proSubscriptions.users.toLocaleString()} subscribers × $2.99/mo</td>
+      <td>$${rev.proSubscriptions.revenue.toLocaleString()}</td>
+      <td>$${(rev.proSubscriptions.revenue * 12).toLocaleString()}</td>
+    </tr>
+    <tr>
+      <td><strong>Verified Partner badges</strong></td>
+      <td>${partners} restaurants × $49/mo</td>
+      <td>$${rev.verifiedPartners.revenue.toLocaleString()}</td>
+      <td>$${(rev.verifiedPartners.revenue * 12).toLocaleString()}</td>
+    </tr>
+    <tr>
+      <td><strong>Local advertising</strong></td>
+      <td>${(impressions/1000).toFixed(0)}K impressions × $${cpm.toFixed(2)} CPM</td>
+      <td>$${rev.advertising.revenue.toLocaleString()}</td>
+      <td>$${(rev.advertising.revenue * 12).toLocaleString()}</td>
+    </tr>
+    <tr style="background:#f8faf8;font-weight:500">
+      <td>Total</td>
+      <td></td>
+      <td>$${rev.totalMonthlyRevenue.toLocaleString()}</td>
+      <td>$${rev.annualizedRevenue.toLocaleString()}</td>
+    </tr>
+  `;
+
+  // Score report
+  const analytics = ScoringEngine.getAnalytics(scoredList);
+  const tb = analytics.tierBreakdown;
+  document.getElementById("scoreReport").innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:13px">
+      <div>Total restaurants: <strong>${analytics.totalRestaurants}</strong></div>
+      <div>Avg score: <strong>${analytics.averageScore}%</strong></div>
+      <div>At-risk: <strong>${analytics.atRiskCount}</strong></div>
+      <div>Pristine: <strong>${tb.pristine}</strong></div>
+      <div>Clean: <strong>${tb.clean}</strong></div>
+      <div>Good: <strong>${tb.good}</strong></div>
+      <div>Plain: <strong>${tb.plain}</strong></div>
+      <div>Risky: <strong>${tb.risky}</strong></div>
+      <div>Runaway: <strong>${tb.runaway}</strong></div>
+    </div>
+  `;
+}
+
+// ── NAVIGATION ──────────────────────────────────────────────────────────
+
+function showMain() {
+  document.getElementById("mainApp").style.display = "flex";
+  document.getElementById("adminPanel").classList.remove("open");
+}
+
+function showAdmin() {
+  document.getElementById("mainApp").style.display = "none";
+  document.getElementById("adminPanel").classList.add("open");
+  updateRevenue();
+}
+
+// ── AUTH / UPGRADE ──────────────────────────────────────────────────────
+
+function handleSignIn() {
+  alert("Sign-in flow: In production, this opens a Supabase or Firebase auth modal.");
+}
+
+function handleUpgrade() {
+  const user = MonetizationEngine.upgradeToPro();
+  alert("Upgraded to Pro! (In production this hits Stripe Checkout.)\nPlan: " + user.plan);
+  if (selectedId) selectRestaurant(selectedId);
+}
+
+// ── UTILS ────────────────────────────────────────────────────────────────
+
+function formatDate(dateStr) {
+  if (!dateStr) return "—";
+  const d = new Date(dateStr);
+  return d.toLocaleDateString("en-US", { year:"numeric", month:"short", day:"numeric" });
+}
+
+// ── BOOT ────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
